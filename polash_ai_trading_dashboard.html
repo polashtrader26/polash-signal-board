@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polash Quotex Signal Board</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17253b;--text:#eef4ff;--muted:#9fb0c8;--line:#263852;--green:#24c78a;--red:#ff647c;--yellow:#f4c95d;--blue:#71a7ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#101b2d);color:var(--text);font:15px system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:23px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+.pill{border:1px solid var(--line);padding:7px 11px;border-radius:99px;color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.card{background:rgba(18,29,48,.96);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 30px #0002}
+h2{font-size:16px;margin:0 0 13px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+input,select,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px;background:#0d1728;color:var(--text);min-width:0}
+input{width:100%}button{cursor:pointer;background:#203653}button.primary{background:#2864b7;border-color:#3979d2}button:disabled{opacity:.5;cursor:not-allowed}
+.field{flex:1;min-width:145px}.wide{width:100%}
+.signal{margin-top:14px;border-radius:14px;padding:18px;background:#0d1728;border:1px solid var(--line);text-align:center}
+.signal strong{font-size:34px;display:block;letter-spacing:1px}.signal small{color:var(--muted)}
+.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--yellow)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--panel2);padding:11px;border-radius:11px}.stat span{display:block;color:var(--muted);font-size:11px}.stat b{font-size:16px}
+.note{font-size:12px;line-height:1.55;color:var(--muted)}
+.status{font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 7px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:500}
+.pairs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pair{padding:10px;border:1px solid var(--line);border-radius:10px;background:#0d1728;text-align:center;cursor:pointer}.pair.active{border-color:var(--blue);background:#172b49}.pair b{display:block;font-size:13px}.pair span{color:var(--muted);font-size:11px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.warn{border-left:3px solid var(--yellow);padding:9px 11px;background:#2a2619;border-radius:7px;color:#f4df9d;font-size:12px;margin-top:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding:12px}.pairs{grid-template-columns:repeat(2,1fr)}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Polash Quotex Signal Board</h1><div class="sub">Manual signals • 1-minute setup • বাংলা + English</div></div>
+    <div class="pill">REAL MARKET DATA • NO AUTO TRADING</div>
+  </div>
+  <div class="grid">
+    <section class="card">
+      <h2>১) API সেটআপ</h2>
+      <div class="row">
+        <div class="field"><label>Twelve Data API Key</label><input id="apiKey" type="password" placeholder="আপনার API key এখানে পেস্ট করুন" autocomplete="off"></div>
+        <div class="field" style="max-width:180px"><label>Update interval</label><select id="interval"><option value="15000">15 seconds</option><option value="30000" selected>30 seconds</option><option value="60000">60 seconds</option></select></div>
+      </div>
+      <div class="actions"><button class="primary" id="connect">Connect / Refresh</button><button id="hideKey">Show key</button></div>
+      <div class="status" id="status">API key বসিয়ে Connect চাপুন।</div>
+      <div class="warn">API key কাউকে দেবেন না। এই ফাইলটি অন্য কাউকে পাঠালে আগে key মুছে ফেলুন।</div>
+      <h2 style="margin-top:20px">২) Currency Pair</h2>
+      <div class="pairs" id="pairs">
+        <div class="pair active" data-pair="EUR/USD"><b>EUR/USD</b><span>Euro / US Dollar</span></div>
+        <div class="pair" data-pair="GBP/USD"><b>GBP/USD</b><span>Pound / US Dollar</span></div>
+        <div class="pair" data-pair="USD/JPY"><b>USD/JPY</b><span>US Dollar / Yen</span></div>
+        <div class="pair" data-pair="AUD/USD"><b>AUD/USD</b><span>Aussie / US Dollar</span></div>
+        <div class="pair" data-pair="USD/CHF"><b>USD/CHF</b><span>US Dollar / Franc</span></div>
+        <div class="pair" data-pair="EUR/JPY"><b>EUR/JPY</b><span>Euro / Yen</span></div>
+      </div>
+      <div class="signal">
+        <small id="selectedPair">EUR/USD • 1-minute analysis</small>
+        <strong id="signalText" class="wait">WAIT</strong>
+        <small id="signalReason">ডেটা লোড হলে সিগন্যাল দেখাবে</small>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Last price</span><b id="price">—</b></div>
+        <div class="stat"><span>RSI (14)</span><b id="rsi">—</b></div>
+        <div class="stat"><span>EMA 9 / 21</span><b id="ema">—</b></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>MACD</span><b id="macd">—</b></div>
+        <div class="stat"><span>Latest candle</span><b id="candle">—</b></div>
+        <div class="stat"><span>Updated</span><b id="updated">—</b></div>
+      </div>
+      <div class="actions"><button id="refresh">Analyze now</button><button id="clear">Clear results</button></div>
+      <p class="note">সিগন্যালটি EMA 9/21, RSI এবং MACD-ভিত্তিক সাধারণ rule-based analysis; এটি AI নয় এবং লাভ/জয়ের নিশ্চয়তা দেয় না।</p>
+    </section>
+    <section class="card">
+      <h2>৩) Signal History / ফলাফল</h2>
+      <div class="row">
+        <div class="field"><label>সিগন্যালের ফলাফল</label><select id="outcome"><option value="WIN">WIN</option><option value="LOSS">LOSS</option><option value="SKIP">SKIP</option></select></div>
+        <div class="field" style="max-width:130px"><label>&nbsp;</label><button class="primary wide" id="record">Record result</button></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Recorded</span><b id="total">0</b></div>
+        <div class="stat"><span>Wins</span><b id="wins">0</b></div>
+        <div class="stat"><span>Win rate</span><b id="rate">—</b></div>
+      </div>
+      <div style="overflow:auto;margin-top:12px;max-height:360px">
+        <table><thead><tr><th>Time</th><th>Pair</th><th>Signal</th><th>Result</th></tr></thead><tbody id="history"><tr><td colspan="4" class="note">এখনো কোনো ফলাফল নেই।</td></tr></tbody></table>
+      </div>
+      <div class="actions"><button id="export">Export CSV</button><button id="resetHistory">Delete history</button></div>
+      <div class="warn">প্রতি সেশনে সর্বোচ্চ ৩টি ট্রেডের বেশি না নেওয়া এবং আগে Demo-তে অন্তত ১০০টি সিগন্যাল যাচাই করা ভালো।</div>
+    </section>
+  </div>
+  <p class="note" style="margin:16px 2px">ডেটা Twelve Data থেকে আসে, Quotex-এর নিজস্ব price feed নয়। দুই প্ল্যাটফর্মের দাম/ক্যান্ডেল আলাদা হতে পারে। 1-minute expiry-তে noise ও ভুল সিগন্যালের ঝুঁকি বেশি। এই বোর্ড Quotex-এ অর্ডার দেয় না। API provider-এর plan/rate limit প্রযোজ্য।</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let pair='EUR/USD', candles=[], currentSignal='WAIT', timer=null, history=[];
+const status=t=>$('status').textContent=t;
+function setSignal(sig,reason){currentSignal=sig;$('signalText').textContent=sig;$('signalText').className=sig.toLowerCase();$('signalReason').textContent=reason;}
+function ema(values,period){let k=2/(period+1),v=values[0];for(let i=1;i<values.length;i++)v=values[i]*k+v*(1-k);return v;}
+function rsi(values,n=14){let gains=0,losses=0;for(let i=values.length-n;i<values.length;i++){let d=values[i]-values[i-1];if(d>=0)gains+=d;else losses-=d;}let avgG=gains/n,avgL=losses/n;if(avgL===0)return 100;return 100-(100/(1+avgG/avgL));}
+function macdHist(values){let fast=ema(values.slice(-35),12),slow=ema(values.slice(-35),26);return fast-slow;}
+async function analyze(){
+ const key=$('apiKey').value.trim();if(!key){status('প্রথমে Twelve Data API key দিন।');return;}
+ status('লাইভ ডেটা আনা হচ্ছে…');
+ try{
+  const symbol=pair.replace('/','%2F');
+  const url=`https://api.twelvedata.com/time_series?symbol=${symbol}&interval=1min&outputsize=80&apikey=${encodeURIComponent(key)}`;
+  const res=await fetch(url);const data=await res.json();
+  if(!res.ok||data.status==='error'||!data.values)throw new Error(data.message||'ডেটা পাওয়া যায়নি। API key বা plan পরীক্ষা করুন।');
+  const rows=data.values.slice().reverse();candles=rows;
+  const closes=rows.map(x=>Number(x.close)).filter(Number.isFinite);
+  if(closes.length<30)throw new Error('যথেষ্ট candle data পাওয়া যায়নি।');
+  const e9=ema(closes.slice(-40),9),e21=ema(closes.slice(-60),21),rv=rsi(closes),mh=macdHist(closes);
+  const last=rows[rows.length-1],up=Number(last.close)>Number(last.open);
+  $('price').textContent=Number(closes.at(-1)).toFixed(5);
+  $('rsi').textContent=rv.toFixed(1);
+  $('ema').textContent=e9.toFixed(5)+' / '+e21.toFixed(5);
+  $('macd').textContent=mh.toFixed(6);
+  $('candle').textContent=up?'Bullish':'Bearish';
+  $('updated').textContent=new Date().toLocaleTimeString();
+  let score=0;if(e9>e21)score++;else score--;if(rv>52&&rv<70)score++;else if(rv<48&&rv>30)score--;if(mh>0)score++;else score--;if(up)score+=0.5;else score-=0.5;
+  if(score>=2)setSignal('BUY','Trend/momentum bullish — তবুও নিশ্চিত নয়');
+  else if(score<=-2)setSignal('SELL','Trend/momentum bearish — তবুও নিশ্চিত নয়');
+  else setSignal('WAIT','সিগন্যাল পরিষ্কার নয়; ট্রেড এড়িয়ে চলুন');
+  $('selectedPair').textContent=pair+' • 1-minute analysis';
+  status('ডেটা আপডেট হয়েছে। সর্বশেষ candle: '+last.datetime);
+ }catch(e){setSignal('WAIT','ডেটা/সেটআপ যাচাই করুন');status('সমস্যা: '+e.message);}
+}
+function renderHistory(){
+ $('total').textContent=history.length;
+ const wins=history.filter(x=>x.result==='WIN').length,decided=history.filter(x=>x.result==='WIN'||x.result==='LOSS').length;
+ $('wins').textContent=wins;$('rate').textContent=decided?Math.round(wins/decided*100)+'%':'—';
+ $('history').innerHTML=history.length?history.slice().reverse().map(x=>`<tr><td>${x.time}</td><td>${x.pair}</td><td>${x.signal}</td><td>${x.result}</td></tr>`).join(''):'<tr><td colspan="4" class="note">এখনো কোনো ফলাফল নেই।</td></tr>';
+}
+$('connect').onclick=()=>{clearInterval(timer);analyze();timer=setInterval(analyze,Number($('interval').value));};
+$('refresh').onclick=analyze;
+$('pairs').onclick=e=>{const p=e.target.closest('.pair');if(!p)return;pair=p.dataset.pair;document.querySelectorAll('.pair').forEach(x=>x.classList.toggle('active',x===p));$('selectedPair').textContent=pair+' • 1-minute analysis';setSignal('WAIT','নতুন pair-এর ডেটা আনুন');};
+$('hideKey').onclick=()=>{const x=$('apiKey');x.type=x.type==='password'?'text':'password';$('hideKey').textContent=x.type==='password'?'Show key':'Hide key';};
+$('record').onclick=()=>{if(currentSignal==='WAIT'){status('WAIT সিগন্যালের জন্য WIN/LOSS রেকর্ড করবেন না।');return;}history.push({time:new Date().toLocaleString(),pair,signal:currentSignal,result:$('outcome').value});renderHistory();};
+$('clear').onclick=()=>{setSignal('WAIT','ডেটা রিফ্রেশ করে নতুন বিশ্লেষণ করুন');['price','rsi','ema','macd','candle','updated'].forEach(id=>$(id).textContent='—');};
+$('resetHistory').onclick=()=>{if(confirm('সব history মুছে ফেলবেন?')){history=[];renderHistory();}};
+$('export').onclick=()=>{const rows=[['Time','Pair','Signal','Result'],...history.map(x=>[x.time,x.pair,x.signal,x.result])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='polash-signal-history.csv';a.click();URL.revokeObjectURL(a.href);};
+</script>
+</body></html>
